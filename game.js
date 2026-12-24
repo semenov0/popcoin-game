@@ -20,38 +20,66 @@ const GAME = {
     const rect = popcorn.getBoundingClientRect();
     const area = layer.getBoundingClientRect();
 
-    const centerX = rect.left + rect.width / 2 - area.left;
-    const centerY = rect.top + rect.height / 2 - area.top;
+    const x = rect.left + rect.width / 2 - area.left;
+    const y = rect.top + rect.height / 2 - area.top;
 
+    // Всплывающие монеты
     const popup = document.createElement("div");
     popup.className = "tap-popup";
     popup.textContent = "+" + this.clickPower + " POP";
-    popup.style.left = centerX + "px";
-    popup.style.top = centerY + "px";
+    popup.style.left = x + "px";
+    popup.style.top = y + "px";
     layer.appendChild(popup);
 
-    setTimeout(() => popup.remove(), 800);
+    setTimeout(() => popup.remove(), 900);
 
-    const grains = ["🌽", "🍿", "🟡", "✨"];
+    // Золотая вспышка
+    const flash = document.createElement("div");
+    flash.className = "pop-flash";
+    flash.style.left = x + "px";
+    flash.style.top = y + "px";
+    layer.appendChild(flash);
 
-    for (let i = 0; i < 20; i++) {
+    setTimeout(() => flash.remove(), 500);
+
+    // Взрыв зёрен и искр
+    const particles = ["🌽", "🍿", "✨", "🟡", "🌟"];
+
+    for (let i = 0; i < 28; i++) {
       const particle = document.createElement("span");
       particle.className = "popcorn-particle";
+
       particle.textContent =
-        grains[Math.floor(Math.random() * grains.length)];
+        particles[Math.floor(Math.random() * particles.length)];
 
       const angle = Math.random() * Math.PI * 2;
-      const distance = 65 + Math.random() * 85;
+      const distance = 75 + Math.random() * 105;
 
-      particle.style.left = centerX + "px";
-      particle.style.top = centerY + "px";
-      particle.style.setProperty("--dx",
-        Math.cos(angle) * distance + "px");
-      particle.style.setProperty("--dy",
-        Math.sin(angle) * distance + "px");
+      particle.style.left = x + "px";
+      particle.style.top = y + "px";
+
+      particle.style.setProperty(
+        "--dx",
+        Math.cos(angle) * distance + "px"
+      );
+
+      particle.style.setProperty(
+        "--dy",
+        Math.sin(angle) * distance + "px"
+      );
+
+      particle.style.setProperty(
+        "--size",
+        (13 + Math.random() * 13) + "px"
+      );
+
+      particle.style.setProperty(
+        "--delay",
+        (Math.random() * 100) + "ms"
+      );
 
       layer.appendChild(particle);
-      setTimeout(() => particle.remove(), 850);
+      setTimeout(() => particle.remove(), 1100);
     }
   },
 
