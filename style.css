@@ -440,3 +440,51 @@ footer {
   mix-blend-mode: screen;
   filter: drop-shadow(0 0 8px #e9b943);
 }
+
+/* POPCOIN — адаптация для компьютеров */
+
+@media (min-width: 700px) {
+  .game {
+    max-width: 480px;
+    margin: 30px auto;
+    min-height: calc(100vh - 60px);
+    border: 1px solid #49391e;
+    border-radius: 22px;
+    box-shadow: 0 0 50px #d49b2818;
+  }
+
+  .header {
+    padding: 15px 0;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  .logo img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .version {
+    font-size: 10px;
+  }
+
+  .popcorn {
+    width: 180px !important;
+    height: 180px !important;
+  }
+
+  .coins {
+    font-size: 42px;
+  }
+
+  .bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    border-radius: 0 0 22px 22px;
+  }
+}
