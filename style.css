@@ -338,3 +338,39 @@ footer {
   font-size: 10px;
   letter-spacing: 3px;
 }
+
+.popcorn-particle {
+  position: absolute;
+  font-size: 19px;
+  pointer-events: none;
+  z-index: 7;
+  animation: grainExplosion .8s ease-out forwards;
+  filter: drop-shadow(0 0 7px #ffd45c);
+}
+
+@keyframes grainExplosion {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(.5) rotate(0deg);
+  }
+
+  55% {
+    opacity: 1;
+    transform:
+      translate(
+        calc(-50% + var(--dx) * .75),
+        calc(-50% + var(--dy) * .75)
+      )
+      scale(1.3) rotate(160deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translate(
+        calc(-50% + var(--dx)),
+        calc(-50% + var(--dy))
+      )
+      scale(.3) rotate(300deg);
+  }
+}
