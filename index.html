@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
   <title>POPCOIN GOLD</title>
+
   <link rel="stylesheet" href="style.css">
+
   <script src="levels.js" defer></script>
   <script src="energy.js" defer></script>
   <script src="bonus.js" defer></script>
@@ -15,47 +17,77 @@
 </head>
 <body>
   <main class="game">
+
     <header class="header">
       <div class="logo">🍿 POPCOIN</div>
-      <div class="version">GOLD 4.0</div>
+      <div class="version">GOLD 4.1</div>
     </header>
 
-    <section class="balance">
-      <div class="small-label">ТВОЙ БАЛАНС</div>
-      <div class="coins"><span id="score">0</span> <small>POP</small></div>
-      <div class="level">Уровень <span id="level">1</span></div>
-      <div class="xp-bar"><div id="xp-fill"></div></div>
-      <div class="xp-text" id="xp-text">0 / 100 XP</div>
+    <section id="game-screen" class="screen active">
+
+      <section class="balance">
+        <div class="small-label">ТВОЙ БАЛАНС</div>
+        <div class="coins">
+          <span id="score">0</span> <small>POP</small>
+        </div>
+        <div class="level">Уровень <span id="level">1</span></div>
+        <div class="xp-bar">
+          <div id="xp-fill"></div>
+        </div>
+        <div class="xp-text" id="xp-text">0 / 100 XP</div>
+      </section>
+
+      <section class="popcorn-area">
+        <div id="popcorn" class="popcorn">🍿</div>
+        <div class="tap-hint">НАЖИМАЙ И СОБИРАЙ POP</div>
+        <div id="effects-layer"></div>
+      </section>
+
+      <section class="energy-section">
+        <div class="energy-heading">
+          <span>⚡ ЭНЕРГИЯ</span>
+          <span id="energy-text">100 / 100</span>
+        </div>
+        <div class="energy-bar">
+          <div id="energy-fill"></div>
+        </div>
+        <div class="energy-note" id="energy-note">
+          Энергия восстанавливается автоматически
+        </div>
+      </section>
+
+      <section class="bonus-section">
+        <div>
+          <strong>🎁 Ежедневный бонус</strong>
+          <p>Забирай свои 100 POP каждый день</p>
+        </div>
+        <button id="bonus-button">ЗАБРАТЬ +100</button>
+      </section>
+
     </section>
 
-    <section class="popcorn-area">
-      <div id="popcorn" class="popcorn" role="button" aria-label="Собирать POP">🍿</div>
-      <div class="tap-hint">НАЖИМАЙ И СОБИРАЙ POP</div>
-    </section>
-
-    <section class="energy-section">
-      <div class="energy-heading">
-        <span>⚡ ЭНЕРГИЯ</span>
-        <span id="energy-text">100 / 100</span>
+    <section id="shop-screen" class="screen">
+      <div class="shop-heading">
+        <div class="small-label">УЛУЧШАЙ СВОЮ ИГРУ</div>
+        <h2>🛒 МАГАЗИН</h2>
+        <p>Покупай улучшения за POP</p>
       </div>
-      <div class="energy-bar"><div id="energy-fill"></div></div>
-      <div class="energy-note" id="energy-note">Энергия восстанавливается автоматически</div>
-    </section>
-
-    <section class="bonus-section">
-      <div>
-        <strong>🎁 Ежедневный бонус</strong>
-        <p>Забирай свои 100 POP каждый день</p>
-      </div>
-      <button id="bonus-button">ЗАБРАТЬ +100</button>
-    </section>
-
-    <section class="shop-section">
-      <h2>🛒 МАГАЗИН УЛУЧШЕНИЙ</h2>
       <div id="shop-items"></div>
     </section>
 
-    <footer>POPCOIN GOLD · 4.0</footer>
+    <nav class="bottom-nav">
+      <button class="nav-button active" data-screen="game-screen">
+        <span>🎮</span>
+        <small>ИГРА</small>
+      </button>
+      <button class="nav-button" data-screen="shop-screen">
+        <span>🛒</span>
+        <small>МАГАЗИН</small>
+      </button>
+    </nav>
+
+    <footer>POPCOIN GOLD · 4.1</footer>
+
   </main>
 </body>
 </html>
