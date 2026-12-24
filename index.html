@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POPCOIN GOLD</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;background:#090909;color:#f7d77b;
+  font-family:Arial,sans-serif;text-align:center;
+  display:flex;justify-content:center;align-items:center;
+}
+.game{width:100%;max-width:430px;padding:25px 20px}
+h1{font-size:38px;letter-spacing:4px;margin:15px 0;color:#ffd76a}
+.sub{color:#a68a4c;letter-spacing:3px;font-size:12px}
+.score{margin:35px 0 10px;font-size:42px;font-weight:bold;color:#ffdc76}
+.coins{color:#b99a50;font-size:14px}
+.popcorn{
+  margin:35px auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,#49320d,#171006 68%,#080808);
+  border:3px solid #d5a83f;box-shadow:0 0 35px #a8792366;
+  display:flex;align-items:center;justify-content:center;
+  font-size:115px;cursor:pointer;user-select:none;
+  transition:transform .08s;
+}
+.popcorn:active{transform:scale(.91)}
+button{
+  background:linear-gradient(135deg,#ffe49a,#b77b18);
+  border:0;border-radius:14px;padding:15px 25px;
+  color:#241600;font-size:16px;font-weight:bold;
+  margin:10px;cursor:pointer;
+}
+.note{color:#806c43;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="sub">THE GOLDEN POPCORN GAME</div>
+  <h1>🍿 POPCOIN</h1>
+  <div class="sub">POP • TAP • EARN</div>
+  <div class="score" id="score">0 POP</div>
+  <div class="coins">ТВОИ МОНЕТЫ</div>
+  <div class="popcorn" id="pop">🍿</div>
+  <div>Нажимай на попкорн!</div>
+  <button id="bonus">ЕЖЕДНЕВНЫЙ БОНУС 🎁</button>
+  <div class="note">POPCOIN GOLD • GAME VERSION 1.0</div>
+</div>
+<script>
+let score=Number(localStorage.getItem("popcoin")||0);
+const scoreEl=document.getElementById("score");
+function update(){
+ scoreEl.textContent=score+" POP";
+ localStorage.setItem("popcoin",score);
+}
+document.getElementById("pop").onclick=()=>{
+ score++;
+ update();
+ const p=document.getElementById("pop");
+ p.style.transform="scale(1.08)";
+ setTimeout(()=>p.style.transform="scale(1)",100);
+};
+document.getElementById("bonus").onclick=()=>{
+ const today=new Date().toDateString();
+ if(localStorage.getItem("bonus")===today){
+  alert("Бонус уже получен! Возвращайся завтра 🍿");
+ }else{
+  score+=100;
+  localStorage.setItem("bonus",today);
+  update();
+  alert("Поздравляем! +100 POP 🎉");
+ }
+};
+update();
+</script>
+</body>
+</html>
