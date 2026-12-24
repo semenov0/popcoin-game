@@ -2,174 +2,60 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>POPCOIN GOLD</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;background:
- radial-gradient(ellipse at 50% 40%,#49300b,#120e07 55%,#050505);
- color:#ffe5a0;font-family:Arial,sans-serif;text-align:center;
- display:flex;justify-content:center;align-items:center;
- overflow:hidden;
-}
-.game{width:100%;max-width:430px;padding:24px 18px}
-.sub{font-size:11px;letter-spacing:4px;color:#b99a58}
-h1{
- font-size:39px;letter-spacing:4px;color:#ffd76a;
- text-shadow:0 0 20px #d99b28;margin:18px 0;
-}
-.score{
- font-size:43px;font-weight:bold;color:#ffdc76;
- margin-top:35px;text-shadow:0 0 18px #b77b18;
-}
-.coins{font-size:12px;letter-spacing:3px;color:#a88a4c}
-.arena{
- height:290px;display:flex;align-items:center;
- justify-content:center;position:relative;
-}
-.popcorn{
- width:220px;height:220px;border-radius:50%;
- background:radial-gradient(circle,#61400d,#211707 65%,#090909);
- border:3px solid #d8ad4b;
- box-shadow:0 0 35px #d29b3b77,inset 0 0 30px #f5c45a22;
- display:flex;align-items:center;justify-content:center;
- font-size:115px;cursor:pointer;user-select:none;
- -webkit-tap-highlight-color:transparent;
-}
-.popcorn.pop{animation:bounce .3s ease}
-@keyframes bounce{
- 0%{transform:scale(1)}
- 35%{transform:scale(.78) rotate(-9deg)}
- 70%{transform:scale(1.13) rotate(8deg)}
- 100%{transform:scale(1)}
-}
-button{
- background:linear-gradient(135deg,#ffe8a3,#bd8423);
- border:1px solid #ffdf8a;border-radius:14px;
- padding:15px 23px;color:#281900;
- font-size:15px;font-weight:bold;margin-top:12px;
-}
-.note{color:#806c43;font-size:11px;margin-top:25px}
-.float{
- position:absolute;font-weight:bold;font-size:23px;
- color:#ffe28a;pointer-events:none;
- animation:rise .8s ease-out forwards;
- text-shadow:0 0 12px #ffb52b;z-index:10;
-}
-@keyframes rise{
- from{opacity:1;transform:translateY(0) scale(.7)}
- to{opacity:0;transform:translateY(-100px) scale(1.3)}
-}
-.kernel{
- position:absolute;font-size:25px;pointer-events:none;
- z-index:8;animation:kernelBurst .9s ease-out forwards;
-}
-@keyframes kernelBurst{
- 0%{opacity:1;transform:translate(0,0) scale(.5) rotate(0)}
- 100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.3) rotate(260deg)}
-}
-.spark{
- position:absolute;width:9px;height:9px;border-radius:50%;
- background:#ffd76a;pointer-events:none;
- box-shadow:0 0 12px #ffc13c;
- animation:burst .7s ease-out forwards;z-index:7;
-}
-@keyframes burst{
- to{opacity:0;transform:translate(var(--x),var(--y)) scale(.1)}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>POPCOIN GOLD</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="levels.js" defer></script>
+  <script src="energy.js" defer></script>
+  <script src="bonus.js" defer></script>
+  <script src="shop.js" defer></script>
+  <script src="game.js" defer></script>
 </head>
 <body>
-<div class="game">
- <div class="sub">THE GOLDEN POPCORN GAME</div>
- <h1>🍿 POPCOIN</h1>
- <div class="sub">POP • TAP • EARN</div>
+  <main class="game">
+    <header class="header">
+      <div class="logo">🍿 POPCOIN</div>
+      <div class="version">GOLD 4.0</div>
+    </header>
 
- <div class="score" id="score">0 POP</div>
- <div class="coins">ТВОИ МОНЕТЫ</div>
+    <section class="balance">
+      <div class="small-label">ТВОЙ БАЛАНС</div>
+      <div class="coins"><span id="score">0</span> <small>POP</small></div>
+      <div class="level">Уровень <span id="level">1</span></div>
+      <div class="xp-bar"><div id="xp-fill"></div></div>
+      <div class="xp-text" id="xp-text">0 / 100 XP</div>
+    </section>
 
- <div class="arena" id="arena">
-  <div class="popcorn" id="pop">🍿</div>
- </div>
+    <section class="popcorn-area">
+      <div id="popcorn" class="popcorn" role="button" aria-label="Собирать POP">🍿</div>
+      <div class="tap-hint">НАЖИМАЙ И СОБИРАЙ POP</div>
+    </section>
 
- <div>Нажимай и лопай попкорн!</div>
- <button id="bonus">ЕЖЕДНЕВНЫЙ БОНУС 🎁</button>
- <div class="note">POPCOIN GOLD • VERSION 3.0</div>
-</div>
+    <section class="energy-section">
+      <div class="energy-heading">
+        <span>⚡ ЭНЕРГИЯ</span>
+        <span id="energy-text">100 / 100</span>
+      </div>
+      <div class="energy-bar"><div id="energy-fill"></div></div>
+      <div class="energy-note" id="energy-note">Энергия восстанавливается автоматически</div>
+    </section>
 
-<script>
-let score=Number(localStorage.getItem("popcoin")||0);
-const scoreEl=document.getElementById("score");
-const pop=document.getElementById("pop");
-const arena=document.getElementById("arena");
+    <section class="bonus-section">
+      <div>
+        <strong>🎁 Ежедневный бонус</strong>
+        <p>Забирай свои 100 POP каждый день</p>
+      </div>
+      <button id="bonus-button">ЗАБРАТЬ +100</button>
+    </section>
 
-function update(){
- scoreEl.textContent=score.toLocaleString("ru-RU")+" POP";
- localStorage.setItem("popcoin",score);
-}
+    <section class="shop-section">
+      <h2>🛒 МАГАЗИН УЛУЧШЕНИЙ</h2>
+      <div id="shop-items"></div>
+    </section>
 
-function burst(){
- const pieces=["🌽","🍿","🌽","🍿","🟡"];
- for(let i=0;i<16;i++){
-  const s=document.createElement("div");
-  s.className="kernel";
-  s.textContent=pieces[Math.floor(Math.random()*pieces.length)];
-  const angle=Math.PI*2*i/16+(Math.random()-.5)*.4;
-  const distance=90+Math.random()*65;
-  s.style.setProperty("--x",Math.cos(angle)*distance+"px");
-  s.style.setProperty("--y",Math.sin(angle)*distance+"px");
-  s.style.left="50%";
-  s.style.top="50%";
-  arena.appendChild(s);
-  setTimeout(()=>s.remove(),950);
- }
- for(let i=0;i<12;i++){
-  const s=document.createElement("div");
-  s.className="spark";
-  const angle=Math.PI*2*i/12;
-  s.style.setProperty("--x",Math.cos(angle)*115+"px");
-  s.style.setProperty("--y",Math.sin(angle)*115+"px");
-  s.style.left="50%";
-  s.style.top="50%";
-  arena.appendChild(s);
-  setTimeout(()=>s.remove(),750);
- }
-}
-
-pop.addEventListener("click",()=>{
- score++;
- update();
-
- pop.classList.remove("pop");
- void pop.offsetWidth;
- pop.classList.add("pop");
-
- const f=document.createElement("div");
- f.className="float";
- f.textContent="+1 POP";
- f.style.left="50%";
- f.style.top="35%";
- arena.appendChild(f);
- setTimeout(()=>f.remove(),850);
-
- burst();
-});
-
-document.getElementById("bonus").onclick=()=>{
- const today=new Date().toDateString();
- if(localStorage.getItem("bonus")===today){
-  alert("Бонус уже получен! Возвращайся завтра 🍿");
- }else{
-  score+=100;
-  localStorage.setItem("bonus",today);
-  update();
-  alert("Поздравляем! +100 POP 🎉");
- }
-};
-
-update();
-</script>
+    <footer>POPCOIN GOLD · 4.0</footer>
+  </main>
 </body>
 </html>
