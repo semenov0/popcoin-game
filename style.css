@@ -13,16 +13,18 @@ body {
 
 .game {
   width: min(100%, 480px);
+  min-height: 100vh;
   margin: auto;
-  padding: 24px 20px 30px;
+  padding: 20px 20px 100px;
+  position: relative;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding-bottom: 17px;
   border-bottom: 1px solid #39301a;
-  padding-bottom: 18px;
 }
 
 .logo {
@@ -38,9 +40,23 @@ body {
   letter-spacing: 2px;
 }
 
+.screen {
+  display: none;
+  animation: fadeIn .25s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .balance {
   text-align: center;
-  padding: 30px 0 10px;
+  padding: 25px 0 5px;
 }
 
 .small-label {
@@ -52,17 +68,18 @@ body {
 .coins {
   margin-top: 8px;
   color: #ffd45c;
-  font-size: 48px;
+  font-size: 44px;
   font-weight: 900;
   text-shadow: 0 0 22px #9d751e;
+  overflow-wrap: anywhere;
 }
 
 .coins small {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .level {
-  margin-top: 12px;
+  margin-top: 10px;
   color: #e9c66c;
   font-size: 13px;
 }
@@ -96,8 +113,9 @@ body {
 }
 
 .popcorn-area {
+  position: relative;
   text-align: center;
-  padding: 28px 0;
+  padding: 22px 0;
 }
 
 .popcorn {
@@ -114,11 +132,13 @@ body {
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform .12s;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 2;
 }
 
 .popcorn:active {
-  transform: scale(.91);
+  transform: scale(.93);
 }
 
 .popcorn.bump {
@@ -132,14 +152,44 @@ body {
 }
 
 .tap-hint {
-  margin-top: 18px;
+  margin-top: 14px;
   color: #bda15d;
   font-size: 11px;
   letter-spacing: 2px;
 }
 
+#effects-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+
+.tap-popup {
+  position: absolute;
+  color: #ffe17a;
+  font-size: 20px;
+  font-weight: 900;
+  pointer-events: none;
+  animation: floatUp .75s ease-out forwards;
+  text-shadow: 0 0 12px #d69a23;
+  z-index: 8;
+}
+
+@keyframes floatUp {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(.8);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -90px) scale(1.2);
+  }
+}
+
 .energy-section {
-  margin: 10px 0 22px;
+  margin: 5px 0 18px;
 }
 
 .energy-heading {
@@ -161,8 +211,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 14px;
   border: 1px solid #5a4520;
   border-radius: 14px;
   background: #17130b;
@@ -195,14 +245,19 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.shop-section {
-  margin-top: 28px;
+.shop-heading {
+  padding: 30px 0 15px;
 }
 
-.shop-section h2 {
+.shop-heading h2 {
   color: #f5cd62;
-  font-size: 16px;
-  letter-spacing: 1px;
+  font-size: 25px;
+  margin: 10px 0 5px;
+}
+
+.shop-heading p {
+  color: #a99a75;
+  font-size: 13px;
 }
 
 .shop-item {
@@ -210,8 +265,8 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 10px;
-  padding: 14px;
+  margin-top: 12px;
+  padding: 16px;
   border: 1px solid #49391e;
   border-radius: 12px;
   background: #15120c;
@@ -226,10 +281,58 @@ button:disabled {
   margin: 5px 0 0;
   color: #a99a75;
   font-size: 11px;
+  line-height: 1.4;
+}
+
+.shop-item button {
+  min-width: 90px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 480px);
+  height: 75px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: #100e0a;
+  border-top: 1px solid #59451f;
+  z-index: 20;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-button {
+  width: 50%;
+  height: 100%;
+  border-radius: 0;
+  background: transparent;
+  color: #887b5b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.nav-button span {
+  font-size: 23px;
+}
+
+.nav-button small {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.nav-button.active {
+  color: #ffd45c;
+  background: #241b0b;
 }
 
 footer {
-  margin-top: 35px;
+  margin-top: 25px;
   color: #655b45;
   text-align: center;
   font-size: 10px;
