@@ -412,3 +412,31 @@ footer {
   max-height: 100%;
   object-fit: contain;
 }
+
+/* Единый фирменный стиль POPCOIN */
+
+#popcorn {
+  background: transparent !important;
+  border-color: #e5b943;
+  box-shadow: 0 0 35px #d49b2866;
+}
+
+#popcorn img {
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 16px #e9b943);
+}
+
+/* Фирменный логотип */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 8px #e9b943);
+}
