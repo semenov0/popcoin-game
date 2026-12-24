@@ -24,6 +24,46 @@ const SHOP = {
     }
   ],
 
+  load() {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("popcoin_upgrades")
+      );
+
+      if (saved) {
+        this.upgrades.forEach(item => {
+          item.level = Math.max(0, Number(saved[item.id]) || 0);
+        });
+      }
+    } catch (error) {
+      console.log("Не удалось загрузить улучшения");
+    }
+
+    GAME.clickPower =
+      1 + this.upgrades.find(x => x.id === "power").level;
+
+    ENERGY.max =
+      100 + this.upgrades.find(x => x.id === "battery").level * 50;
+
+    ENERGY.restorePerSecond =
+      1 + this.upgrades.find(x => x.id === "recharge").level;
+
+    ENERGY.current = Math.min(ENERGY.current, ENERGY.max);
+
+    ENERGY.update();
+    ENERGY.save();
+  },
+
+  save() {
+    const data = {};
+
+    this.upgrades.forEach(item => {
+      data[item.id] = item.level;
+    });
+
+    localStorage.setItem("popcoin_upgrades", JSON.stringify(data));
+  },
+
   render() {
     const container = document.getElementById("shop-items");
     container.innerHTML = "";
@@ -65,12 +105,15 @@ const SHOP = {
     if (id === "battery") {
       ENERGY.max += 50;
       ENERGY.current += 50;
-      ENERGY.update();
     }
 
     if (id === "recharge") {
       ENERGY.restorePerSecond++;
     }
+
+    this.save();
+    ENERGY.update();
+    ENERGY.save();
 
     GAME.update();
     this.render();
