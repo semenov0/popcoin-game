@@ -23,7 +23,6 @@ const GAME = {
     const x = rect.left + rect.width / 2 - area.left;
     const y = rect.top + rect.height / 2 - area.top;
 
-    // Всплывающие монеты
     const popup = document.createElement("div");
     popup.className = "tap-popup";
     popup.textContent = "+" + this.clickPower + " POP";
@@ -33,7 +32,6 @@ const GAME = {
 
     setTimeout(() => popup.remove(), 900);
 
-    // Золотая вспышка
     const flash = document.createElement("div");
     flash.className = "pop-flash";
     flash.style.left = x + "px";
@@ -42,7 +40,6 @@ const GAME = {
 
     setTimeout(() => flash.remove(), 500);
 
-    // Взрыв зёрен и искр
     const particles = ["🌽", "🍿", "✨", "🟡", "🌟"];
 
     for (let i = 0; i < 28; i++) {
@@ -58,25 +55,10 @@ const GAME = {
       particle.style.left = x + "px";
       particle.style.top = y + "px";
 
-      particle.style.setProperty(
-        "--dx",
-        Math.cos(angle) * distance + "px"
-      );
-
-      particle.style.setProperty(
-        "--dy",
-        Math.sin(angle) * distance + "px"
-      );
-
-      particle.style.setProperty(
-        "--size",
-        (13 + Math.random() * 13) + "px"
-      );
-
-      particle.style.setProperty(
-        "--delay",
-        (Math.random() * 100) + "ms"
-      );
+      particle.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+      particle.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+      particle.style.setProperty("--size", (13 + Math.random() * 13) + "px");
+      particle.style.setProperty("--delay", (Math.random() * 100) + "ms");
 
       layer.appendChild(particle);
       setTimeout(() => particle.remove(), 1100);
@@ -132,6 +114,7 @@ const GAME = {
       });
     });
 
+    SHOP.load();
     this.update();
     SHOP.render();
   }
