@@ -374,3 +374,16 @@ footer {
       scale(.3) rotate(300deg);
   }
 }
+.popcorn {
+  overflow: visible;
+  font-size: 0;
+}
+
+.popcorn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 15px #e9b943);
+}
