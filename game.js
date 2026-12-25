@@ -3,6 +3,7 @@ const GAME = {
   score: 0,
   clickPower: 1,
   loading: true,
+  lastBonus: null,
 
   update() {
     document.getElementById("score").textContent =
@@ -16,18 +17,22 @@ const GAME = {
   },
 
   applyPlayer(player) {
+    if (!player) return;
+
     this.score = Number(player.score) || 0;
     this.clickPower = Number(player.click_power) || 1;
+    this.lastBonus = player.last_bonus || null;
 
     ENERGY.applyPlayer(player);
-    this.update();
 
     if (typeof SHOP !== "undefined") {
       SHOP.applyPlayer(player);
     }
 
+    this.update();
+
     if (typeof BONUS !== "undefined") {
-      BONUS.updateButton(player.last_bonus);
+      BONUS.updateButton(this.lastBonus);
     }
   },
 
@@ -37,15 +42,24 @@ const GAME = {
 
       if (result.player) {
         this.applyPlayer(result.player);
+      } else {
+        this.applyPlayer({
+          score: 0,
+          click_power: 1,
+          energy: 100,
+          battery_level: 0,
+          recharge_level: 0,
+          power_level: 0,
+          last_bonus: null
+        });
       }
     } catch (error) {
-      alert(error.message);
+      alert("Не удалось загрузить игру: " + error.message);
     } finally {
       this.loading = false;
 
       if (typeof BONUS !== "undefined") {
-        const button = document.getElementById("bonus-button");
-        if (button) button.disabled = false;
+        BONUS.updateButton(this.lastBonus);
       }
 
       if (typeof SHOP !== "undefined") {
@@ -59,14 +73,15 @@ const GAME = {
 
     try {
       const result = await POPCOIN_API.tap();
+
       this.applyPlayer(result.player);
+      this.showEffects();
 
       const popcorn = document.getElementById("popcorn");
       popcorn.classList.remove("bump");
       void popcorn.offsetWidth;
       popcorn.classList.add("bump");
 
-      this.showEffects();
     } catch (error) {
       document.getElementById("energy-note").textContent =
         error.message === "No energy"
@@ -99,6 +114,7 @@ const GAME = {
     for (let i = 0; i < 28; i++) {
       const particle = document.createElement("span");
       particle.className = "popcorn-particle";
+
       particle.textContent =
         particles[Math.floor(Math.random() * particles.length)];
 
@@ -107,6 +123,7 @@ const GAME = {
 
       particle.style.left = x + "px";
       particle.style.top = y + "px";
+
       particle.style.setProperty("--dx", Math.cos(angle) * distance + "px");
       particle.style.setProperty("--dy", Math.sin(angle) * distance + "px");
       particle.style.setProperty("--size", (13 + Math.random() * 13) + "px");
@@ -136,6 +153,7 @@ const GAME = {
 
   start() {
     const tg = window.Telegram?.WebApp;
+
     tg?.ready();
     tg?.expand();
 
