@@ -3,6 +3,7 @@ const ENERGY = {
   max: 100,
   current: 100,
   restorePerSecond: 1,
+  timer: null,
 
   update() {
     const text = document.getElementById("energy-text");
@@ -27,5 +28,17 @@ const ENERGY = {
       1 + Number(player.recharge_level || 0);
 
     this.update();
+  },
+
+  startVisualTimer() {
+    if (this.timer) clearInterval(this.timer);
+
+    this.timer = setInterval(() => {
+      // Сервер сам рассчитывает реальную энергию.
+      // Интерфейс обновляем при следующей загрузке данных.
+      this.update();
+    }, 1000);
   }
 };
+
+ENERGY.startVisualTimer();
