@@ -1,16 +1,69 @@
 
 const GAME = {
-  score: Number(localStorage.getItem("popcoin_score")) || 0,
+  score: 0,
   clickPower: 1,
+  loading: true,
 
   update() {
     document.getElementById("score").textContent =
       this.score.toLocaleString("ru-RU");
 
-    localStorage.setItem("popcoin_score", this.score);
+    if (typeof LEVELS !== "undefined") {
+      LEVELS.update(this.score);
+    }
 
-    LEVELS.update(this.score);
     ENERGY.update();
+  },
+
+  applyPlayer(player) {
+    this.score = Number(player.score) || 0;
+    this.clickPower = Number(player.click_power) || 1;
+
+    ENERGY.applyPlayer(player);
+    this.update();
+
+    if (typeof SHOP !== "undefined") {
+      SHOP.applyPlayer(player);
+    }
+
+    if (typeof BONUS !== "undefined") {
+      BONUS.updateButton(player.last_bonus);
+    }
+  },
+
+  async load() {
+    try {
+      const result = await POPCOIN_API.load();
+
+      if (result.player) {
+        this.applyPlayer(result.player);
+      }
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      this.loading = false;
+    }
+  },
+
+  async tap() {
+    if (this.loading) return;
+
+    try {
+      const result = await POPCOIN_API.tap();
+      this.applyPlayer(result.player);
+
+      const popcorn = document.getElementById("popcorn");
+      popcorn.classList.remove("bump");
+      void popcorn.offsetWidth;
+      popcorn.classList.add("bump");
+
+      this.showEffects();
+    } catch (error) {
+      document.getElementById("energy-note").textContent =
+        error.message === "No energy"
+          ? "⚡ Нет энергии! Подожди восстановления."
+          : error.message;
+    }
   },
 
   showEffects() {
@@ -32,20 +85,11 @@ const GAME = {
 
     setTimeout(() => popup.remove(), 900);
 
-    const flash = document.createElement("div");
-    flash.className = "pop-flash";
-    flash.style.left = x + "px";
-    flash.style.top = y + "px";
-    layer.appendChild(flash);
-
-    setTimeout(() => flash.remove(), 500);
-
     const particles = ["🌽", "🍿", "✨", "🟡", "🌟"];
 
     for (let i = 0; i < 28; i++) {
       const particle = document.createElement("span");
       particle.className = "popcorn-particle";
-
       particle.textContent =
         particles[Math.floor(Math.random() * particles.length)];
 
@@ -54,7 +98,6 @@ const GAME = {
 
       particle.style.left = x + "px";
       particle.style.top = y + "px";
-
       particle.style.setProperty("--dx", Math.cos(angle) * distance + "px");
       particle.style.setProperty("--dy", Math.sin(angle) * distance + "px");
       particle.style.setProperty("--size", (13 + Math.random() * 13) + "px");
@@ -63,28 +106,6 @@ const GAME = {
       layer.appendChild(particle);
       setTimeout(() => particle.remove(), 1100);
     }
-  },
-
-  tap() {
-    if (!ENERGY.spend()) {
-      document.getElementById("energy-note").textContent =
-        "⚡ Нет энергии! Подожди восстановления.";
-      return;
-    }
-
-    document.getElementById("energy-note").textContent =
-      "Энергия восстанавливается автоматически";
-
-    this.score += this.clickPower;
-    this.update();
-
-    const popcorn = document.getElementById("popcorn");
-
-    popcorn.classList.remove("bump");
-    void popcorn.offsetWidth;
-    popcorn.classList.add("bump");
-
-    this.showEffects();
   },
 
   switchScreen(screenId) {
@@ -105,6 +126,10 @@ const GAME = {
   },
 
   start() {
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
+
     document.getElementById("popcorn")
       .addEventListener("click", () => this.tap());
 
@@ -114,9 +139,7 @@ const GAME = {
       });
     });
 
-    SHOP.load();
-    this.update();
-    SHOP.render();
+    this.load();
   }
 };
 
