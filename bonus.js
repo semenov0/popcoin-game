@@ -3,40 +3,51 @@ const BONUS = {
   reward: 100,
 
   today() {
-    return new Date().toLocaleDateString("en-CA");
+    return new Date().toISOString().slice(0, 10);
   },
 
-  claim() {
-    const lastClaim = localStorage.getItem("popcoin_last_bonus");
+  async claim() {
+    if (GAME.loading) return;
 
-    if (lastClaim === this.today()) {
-      alert("🎁 Ты уже забрал сегодняшний бонус!");
+    const button = document.getElementById("bonus-button");
+    button.disabled = true;
+
+    try {
+      const result = await POPCOIN_API.bonus();
+
+      GAME.applyPlayer(result.player);
+
+      alert("🎉 Поздравляем! +100 POP");
+    } catch (error) {
+      alert(
+        error.message === "Bonus already claimed"
+          ? "🎁 Ты уже забрал сегодняшний бонус!"
+          : error.message
+      );
+    } finally {
+      this.updateButton();
+    }
+  },
+
+  updateButton(lastBonus) {
+    const button = document.getElementById("bonus-button");
+
+    if (lastBonus === undefined) {
+      button.disabled = GAME.loading;
       return;
     }
 
-    GAME.score += this.reward;
+    const claimed = lastBonus === this.today();
 
-    localStorage.setItem("popcoin_last_bonus", this.today());
-
-    GAME.update();
-    this.updateButton();
-
-    alert("🎉 Поздравляем! +100 POP");
-  },
-
-  updateButton() {
-    const button = document.getElementById("bonus-button");
-    const claimed = localStorage.getItem("popcoin_last_bonus") === this.today();
-
-    button.disabled = claimed;
-    button.textContent = claimed ? "УЖЕ ПОЛУЧЕНО" : "ЗАБРАТЬ +100";
+    button.disabled = claimed || GAME.loading;
+    button.textContent = claimed
+      ? "УЖЕ ПОЛУЧЕНО"
+      : "ЗАБРАТЬ +100";
   },
 
   start() {
     document.getElementById("bonus-button")
       .addEventListener("click", () => this.claim());
-
-    this.updateButton();
   }
 };
 
