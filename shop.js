@@ -24,44 +24,19 @@ const SHOP = {
     }
   ],
 
-  load() {
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem("popcoin_upgrades")
-      );
+  applyPlayer(player) {
+    if (!player) return;
 
-      if (saved) {
-        this.upgrades.forEach(item => {
-          item.level = Math.max(0, Number(saved[item.id]) || 0);
-        });
-      }
-    } catch (error) {
-      console.log("Не удалось загрузить улучшения");
-    }
+    this.upgrades.find(x => x.id === "power").level =
+      Number(player.power_level) || 0;
 
-    GAME.clickPower =
-      1 + this.upgrades.find(x => x.id === "power").level;
+    this.upgrades.find(x => x.id === "battery").level =
+      Number(player.battery_level) || 0;
 
-    ENERGY.max =
-      100 + this.upgrades.find(x => x.id === "battery").level * 50;
+    this.upgrades.find(x => x.id === "recharge").level =
+      Number(player.recharge_level) || 0;
 
-    ENERGY.restorePerSecond =
-      1 + this.upgrades.find(x => x.id === "recharge").level;
-
-    ENERGY.current = Math.min(ENERGY.current, ENERGY.max);
-
-    ENERGY.update();
-    ENERGY.save();
-  },
-
-  save() {
-    const data = {};
-
-    this.upgrades.forEach(item => {
-      data[item.id] = item.level;
-    });
-
-    localStorage.setItem("popcoin_upgrades", JSON.stringify(data));
+    GAME.clickPower = Number(player.click_power) || 1;
   },
 
   render() {
@@ -73,6 +48,7 @@ const SHOP = {
       element.className = "shop-item";
 
       const info = document.createElement("div");
+
       const name = document.createElement("strong");
       name.textContent = item.name + " · Ур. " + item.level;
 
@@ -83,6 +59,8 @@ const SHOP = {
 
       const button = document.createElement("button");
       button.textContent = item.price + " POP";
+      button.disabled = GAME.loading;
+
       button.addEventListener("click", () => this.buy(item.id));
 
       element.append(info, button);
@@ -90,32 +68,21 @@ const SHOP = {
     });
   },
 
-  buy(id) {
+  async buy(id) {
     const item = this.upgrades.find(x => x.id === id);
+    if (!item || GAME.loading) return;
 
-    if (!item || GAME.score < item.price) return;
+    try {
+      const result = await POPCOIN_API.buy(id);
 
-    GAME.score -= item.price;
-    item.level++;
-
-    if (id === "power") {
-      GAME.clickPower++;
+      GAME.applyPlayer(result.player);
+      this.render();
+    } catch (error) {
+      alert(
+        error.message === "Not enough POP"
+          ? "Недостаточно POP для покупки!"
+          : error.message
+      );
     }
-
-    if (id === "battery") {
-      ENERGY.max += 50;
-      ENERGY.current += 50;
-    }
-
-    if (id === "recharge") {
-      ENERGY.restorePerSecond++;
-    }
-
-    this.save();
-    ENERGY.update();
-    ENERGY.save();
-
-    GAME.update();
-    this.render();
   }
 };
