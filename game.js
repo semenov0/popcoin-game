@@ -42,6 +42,15 @@ const GAME = {
       alert(error.message);
     } finally {
       this.loading = false;
+
+      if (typeof BONUS !== "undefined") {
+        const button = document.getElementById("bonus-button");
+        if (button) button.disabled = false;
+      }
+
+      if (typeof SHOP !== "undefined") {
+        SHOP.render();
+      }
     }
   },
 
